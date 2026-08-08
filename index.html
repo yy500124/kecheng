@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园课程备忘录</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-calendar-alt"></i> 课程备忘录</h1>
+                <p>轻松管理你的学习日程</p>
+            </div>
+            <button id="addBtn" class="add-btn">
+                <i class="fas fa-plus"></i> 添加课程
+            </button>
+        </header>
+
+        <!-- 添加课程弹窗 -->
+        <div id="modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>添加课程</h2>
+                    <button class="close-btn" id="closeModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="courseForm">
+                    <div class="form-group">
+                        <label for="courseName">课程名称 *</label>
+                        <input type="text" id="courseName" placeholder="例如：高等数学">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacher">授课老师</label>
+                        <input type="text" id="teacher" placeholder="例如：张老师">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="weekday">星期 *</label>
+                            <select id="weekday">
+                                <option value="">请选择</option>
+                                <option value="1">周一</option>
+                                <option value="2">周二</option>
+                                <option value="3">周三</option>
+                                <option value="4">周四</option>
+                                <option value="5">周五</option>
+                                <option value="6">周六</option>
+                                <option value="7">周日</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="period">节次 *</label>
+                            <select id="period">
+                                <option value="">请选择</option>
+                                <option value="1">第1节</option>
+                                <option value="2">第2节</option>
+                                <option value="3">第3节</option>
+                                <option value="4">第4节</option>
+                                <option value="5">第5节</option>
+                                <option value="6">第6节</option>
+                                <option value="7">第7节</option>
+                                <option value="8">第8节</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="classroom">上课地点</label>
+                        <input type="text" id="classroom" placeholder="例如：教学楼A-302">
+                    </div>
+                    <div class="form-group">
+                        <label for="color">课程颜色</label>
+                        <div class="color-picker">
+                            <input type="color" id="color" value="#667eea">
+                            <div class="color-presets">
+                                <button type="button" class="color-preset" style="background:#667eea" data-color="#667eea"></button>
+                                <button type="button" class="color-preset" style="background:#4ECDC4" data-color="#4ECDC4"></button>
+                                <button type="button" class="color-preset" style="background:#FF6B6B" data-color="#FF6B6B"></button>
+                                <button type="button" class="color-preset" style="background:#F7DC6F" data-color="#F7DC6F"></button>
+                                <button type="button" class="color-preset" style="background:#BB8FCE" data-color="#BB8FCE"></button>
+                                <button type="button" class="color-preset" style="background:#85C1E9" data-color="#85C1E9"></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="cancelBtn" class="btn btn-secondary">取消</button>
+                        <button type="button" id="deleteBtn" class="btn btn-danger" style="display:none"><i class="fas fa-trash"></i> 删除</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 课程统计 -->
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-value">
+                    <i class="fas fa-book-open"></i>
+                    <span id="totalCourses">0</span>
+                </span>
+                <span class="stat-label">总课程数</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">
+                    <i class="fas fa-clock"></i>
+                    <span id="todayCourses">0</span>
+                </span>
+                <span class="stat-label">今日课程</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">
+                    <i class="fas fa-bell"></i>
+                    <span id="nextClass">--</span>
+                </span>
+                <span class="stat-label">下一节课</span>
+            </div>
+        </div>
+
+        <!-- 当前时间提示 -->
+        <div class="current-time">
+            <div class="time-display">
+                <span id="currentHour">00</span>:
+                <span id="currentMinute">00</span>
+            </div>
+            <div class="date-display">
+                <span id="currentDate">2024年1月1日</span>
+                <span id="currentWeekday">星期一</span>
+            </div>
+        </div>
+
+        <!-- 课表视图切换 -->
+        <div class="view-tabs">
+            <button class="tab-btn active" data-view="week">
+                <i class="fas fa-calendar-week"></i> 周视图
+            </button>
+            <button class="tab-btn" data-view="day">
+                <i class="fas fa-calendar-day"></i> 日视图
+            </button>
+            <button class="tab-btn" data-view="list">
+                <i class="fas fa-list"></i> 列表
+            </button>
+        </div>
+
+        <!-- 周视图课表 -->
+        <div class="schedule-container" id="weekView">
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th class="time-header">节次</th>
+                        <th>周一</th>
+                        <th>周二</th>
+                        <th>周三</th>
+                        <th>周四</th>
+                        <th>周五</th>
+                        <th>周六</th>
+                        <th>周日</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="time-cell">1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td class="time-cell">2</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td class="time-cell">3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td class="time-cell">4</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td class="time-cell">5</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td class="time-cell">6</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td class="time-cell">7</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td class="time-cell">8</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 日视图 -->
+        <div class="schedule-container" id="dayView" style="display: none;">
+            <div class="day-header">
+                <button id="prevDay" class="nav-btn">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="day-title" id="dayTitle">今日课程</div>
+                <button id="nextDay" class="nav-btn">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="day-schedule" id="daySchedule">
+                <!-- 日视图课程列表 -->
+            </div>
+        </div>
+
+        <!-- 列表视图 -->
+        <div class="schedule-container" id="listView" style="display: none;">
+            <div class="list-filter">
+                <select id="filterWeekday">
+                    <option value="all">全部</option>
+                    <option value="1">周一</option>
+                    <option value="2">周二</option>
+                    <option value="3">周三</option>
+                    <option value="4">周四</option>
+                    <option value="5">周五</option>
+                    <option value="6">周六</option>
+                    <option value="7">周日</option>
+                </select>
+                <button id="clearAllBtn" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> 清空全部
+                </button>
+            </div>
+            <div class="course-list" id="courseList">
+                <!-- 课程列表 -->
+            </div>
+        </div>
+
+        <!-- 空状态提示 -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <i class="fas fa-graduation-cap"></i>
+            <h3>还没有课程</h3>
+            <p>点击右上角添加按钮开始管理你的课程</p>
+        </div>
+
+        <!-- 页脚 -->
+        <footer>
+            <p>📚 校园课程备忘录 · 轻松管理每一天</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
